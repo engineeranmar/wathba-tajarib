@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تجربة الميزانية الشخصية</title>
+<meta name="claude:search" content="أداة عربية فيها ثلاث تجارب: تصنيف مصروفات الشهر إلى أساسي وثانوي والتزام مع درجة وعي مالي من 100، وتجربة ميزانية شهرية، ومقارنة عرضي تمويل وهميين مع فرز إشارات الخطر. في التجربة الثانية تضيف مصادر الدخل والمصروفات وتعدّلها، وتصنّف كل بند إلى ادخار أو أساسيات أو التزامات شهرية أو ثانوية، فيظهر توزيع الدخل في شريط ملوّن وجدول بالنسب مقارنة بنسب تحددها أنت. تختبر الميزانية بمصروف مفاجئ وتعيد المحاولة حتى تصل إلى توزيعك المناسب. بألوان تركوازية وبرتقالية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE everyday learning tool for students, calm and clear
+   IDEA a monthly budget sheet where every riyal of income is given a place, filled in pencil and redone
+   PICTURE the month's income as one long bar split by category, with the deficit or remainder shown at its end
+   COLOUR deep teal #005069 band, white sheets, green for saving, orange #F04E23 for what needs attention
+   TYPE Cairo, 700 and 400
+   LAYOUT laptop: sheet of items on the right, sticky result panel on the left; phone: result bar first, then sheet */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f8,#06212b);--card:light-dark(#ffffff,#0b2f3c);--ink:light-dark(#062B38,#e8f1f3);--mute:light-dark(#5F7781,#9fb6be);--teal:light-dark(#005069,#4fb3cf);--deep:#005069;--org:#F04E23;--ok:light-dark(#0b7a4b,#4fd39a);--line:light-dark(#d5e1e5,#1d4756);--soft:light-dark(#E6F0F3,#123b4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Cairo",Tahoma,sans-serif;overflow-x:clip}
+.top{background:var(--deep);color:#fff;padding:22px max(4vw,16px) 20px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 4px}
+.top p{margin:0;color:#cfe3ea;max-width:70ch}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer}
+.btn.main{background:var(--org);border-color:var(--org);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;max-width:1180px;margin:0 auto;padding:18px max(4vw,16px) 40px;align-items:start}
+.panel{position:sticky;top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:20px;line-height:1.25;margin:0;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+h2 small{font-size:15px;font-weight:700;white-space:nowrap}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.sec{border-inline-start:6px solid var(--c);}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 110px 132px 44px;gap:8px;align-items:center;margin-top:8px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input.n{text-align:center;direction:ltr}
+.x{font:inherit;font-size:20px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.add{font:inherit;font-size:15px;min-height:44px;margin-top:10px;padding:0 14px;border-radius:8px;border:1px dashed var(--teal);background:transparent;color:var(--teal);font-weight:600;cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.big{font-size:clamp(34px,7vw,52px);font-weight:700;line-height:1.05;white-space:nowrap}
+.bar{display:flex;height:58px;border-radius:10px;overflow:hidden;background:var(--soft);margin:12px 0 6px}
+.seg{display:flex;flex-direction:column;justify-content:center;padding:0 6px;color:#fff;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;transition:flex-basis .4s}
+.seg b{font-size:15px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.r,th.r{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+td input.n{min-height:36px;width:70px;padding:2px 4px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-inline-end:6px;vertical-align:-1px}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
+.checks li:last-child{border-bottom:0}
+.y{color:var(--ok);font-weight:700}.n2{color:var(--org);font-weight:700}
+.shock{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.win{background:var(--ok);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;margin-top:10px}
+.mini{display:none}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.panel{position:static}.mini{display:block;position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px max(4vw,16px)}.mini .bar{height:26px;margin:4px 0 0}.mini .seg{font-size:11px}.mini .seg b{font-size:12px}.mini div.t{font-weight:700;display:flex;justify-content:space-between}}
+@media(max-width:480px){.item{grid-template-columns:minmax(0,1fr) 96px 44px}.item select{grid-column:1/3}.item span:empty{display:none}.item .x{grid-row:1;grid-column:3}}
+@media(prefers-reduced-motion:reduce){.seg{transition:none}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tabs a{flex:1 1 200px;text-align:center;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:10px;padding:9px 10px;font-weight:700;min-height:44px}
+.tabs a[aria-current]{background:#fff;color:var(--deep);border-color:#fff}
+.cwrap{max-width:820px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;margin-bottom:6px;font-weight:600}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{font:inherit;font-size:14px;min-height:44px;min-width:76px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{color:#fff;font-weight:700;border-color:transparent}
+.pick button[aria-pressed=true]{background:var(--teal)}.pick button.bad[aria-pressed=true]{background:var(--org)}
+.pick button[data-v=ess][aria-pressed=true]{background:#2a7f9b}.pick button[data-v=sec][aria-pressed=true]{background:#F04E23}.pick button[data-v=com][aria-pressed=true]{background:#7a3e9d}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
+.addrow .add{margin:0}
+.acts2{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.go{font:inherit;font-weight:700;font-size:17px;min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--org);color:#fff;cursor:pointer}
+.ghost{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.res{border:2px solid var(--org)}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row .pick{justify-content:flex-end}
+label.f{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;padding:8px 0}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--teal);flex:none;min-height:0}
+.offer{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:6px}
+.offer div{background:var(--soft);border-radius:10px;padding:12px}
+.offer b{display:block;font-size:18px;color:var(--teal)}
+h3{font-size:18px;margin:0 0 8px;color:var(--teal)}
+.level{font-size:20px;font-weight:700;margin-top:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.row .pick{justify-content:flex-start}label.f{grid-template-columns:minmax(0,1fr) 110px}}
+.score{font-size:clamp(38px,9vw,56px);font-weight:700;line-height:1;color:var(--org)}
+.fb{list-style:none;margin:8px 0 0;padding:0}
+.fb li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.fb li:last-child{border-bottom:0}
+@media(max-width:560px){.crow{grid-template-columns:minmax(0,1fr) 96px}.crow .pick{grid-column:1/-1}.addrow{grid-template-columns:minmax(0,1fr) 90px}.addrow .add{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>تجربة الميزانية الشخصية</h1>
+  <p>ثلاث تجارب: صنّف مصروفات الشهر واعرف درجة وعيك المالي، ثم ابنِ ميزانيتك، ثم قارن عروض التمويل واكشف إشارات الخطر. تقدر تجرّب بأرقام تقريبية، ولا تحتاج أرقامك الحقيقية.</p>
+  <nav class="tabs" id="tabs"><a href="#classify">التجربة 1: صنّف مصروفاتك</a><a href="#budget">التجربة 2: ابنِ ميزانيتك</a><a href="#offers">التجربة 3: العروض والخطر</a></nav>
+  <div class="acts" id="bacts">
+    <button class="btn main" id="ex">ابدأ بمثال سعد</button>
+    <button class="btn" id="blank">ابدأ من الصفر</button>
+    <button class="btn" id="undo" disabled>تراجع</button>
+  </div>
+</div></header>
+
+<section id="sec-classify"><div class="cwrap">
+  <div class="card">
+    <h2>صنّف مصروفات الشهر واعرف درجة وعيك المالي</h2>
+    <p class="sub">لكل بند اختر: أساسي، أو ثانوي، أو التزام شهري. تقدر تعدّل المبلغ، أو تضيف بندًا خاصًا بك، ثم اضغط «قيّم تصنيفي».</p>
+    <label class="f2"><span>الدخل الشهري الصافي (افتراضي)</span><input class="n" id="cInc" inputmode="numeric" value="1500"></label>
+    <div id="clist"></div>
+    <div class="addrow"><input id="cName" placeholder="بند خاص بك" aria-label="اسم البند الخاص"><input class="n" id="cAmt" inputmode="numeric" placeholder="0" aria-label="المبلغ"><button class="add" id="cAdd">+ أضف</button></div>
+    <div class="acts2"><button class="go" id="cGo">قيّم تصنيفي</button><button class="ghost" id="cReset">أعد المحاولة بترتيب جديد</button></div>
+  </div>
+  <div id="cres"></div>
+</div></section>
+
+<section id="sec-offers"><div class="cwrap">
+  <div class="card">
+    <h2>الجزء أ: عرضا تمويل وهميان</h2>
+    <p class="hint">سعد يحتاج جهازًا للدراسة، وحدد ألا يزيد القسط على 120 ريال.</p>
+    <div class="offer">
+      <div><b>العرض أ</b>12 قسطًا × 100 ريال<br>رسوم 30 ريال</div>
+      <div><b>العرض ب</b>6 أقساط × 185 ريال<br>رسوم 40 ريال</div>
+    </div>
+    <label class="f"><span>إجمالي ما يدفعه سعد في العرض أ</span><input type="text" inputmode="numeric" id="g3ta"></label>
+    <label class="f"><span>إجمالي ما يدفعه سعد في العرض ب</span><input type="text" inputmode="numeric" id="g3tb"></label>
+    <div class="row"><span>قسط العرض أ مقابل حد 120</span><div class="pick" data-q="la"><button data-v="in">داخل الحد</button><button data-v="out">فوق الحد</button></div></div>
+    <div class="row"><span>قسط العرض ب مقابل حد 120</span><div class="pick" data-q="lb"><button data-v="in">داخل الحد</button><button data-v="out">فوق الحد</button></div></div>
+    <h3 style="margin-top:12px">ما الذي ينقصكم قبل أي قرار؟</h3>
+    <div id="g3miss"></div>
+    <h3 style="margin-top:12px">قراركم</h3>
+    <div class="pick" data-q="dec" style="justify-content:flex-start"><button data-v="a">العرض أ</button><button data-v="b">العرض ب</button><button data-v="none">ولا عرض</button></div>
+    <p class="hint" style="margin-top:10px">اختاروا سببين على الأقل:</p>
+    <div id="g3why"></div>
+  </div>
+  <div class="card">
+    <h2>الجزء ب: إشارات الخطر</h2>
+    <p class="hint">جمل من إعلان استثمار وهمي. لكل جملة: إشارة خطر أو ليست إشارة خطر.</p>
+    <div id="g3flags"></div>
+    <div class="acts"><button class="go" id="g3go">صحّح التجربة 3</button><button class="ghost" data-reset="3">ابدأ من جديد</button></div>
+  </div>
+  <div id="g3res"></div>
+</div></section>
+
+<div id="sec-budget">
+<div class="mini" id="mini" aria-hidden="true"></div>
+
+<main>
+  <div id="sheet"></div>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="sub" id="leftLabel">المتبقي بعد كل البنود</div>
+      <div class="big" id="left">0</div>
+      <div class="bar" id="bar" aria-label="توزيع الدخل"></div>
+      <div class="scale"><span>0</span><span id="incTxt">الدخل 0</span></div>
+    </div>
+    <div class="card">
+      <h2>التوزيع مقابل هدفك</h2>
+      <p class="sub">النسب المقترحة مثال قابل للتعديل، وليست قاعدة. غيّرها حسب ظروفك.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>البند</th><th class="r">المبلغ</th><th class="r">من الدخل</th><th class="r">هدفك %</th></tr></thead>
+        <tbody id="tbl"></tbody>
+      </table></div>
+      <p class="note" id="tsum"></p>
+    </div>
+    <div class="card">
+      <h2>فحص الميزانية</h2>
+      <ul class="checks" id="checks"></ul>
+      <div id="win"></div>
+    </div>
+    <div class="card">
+      <h2>جرّب مصروفًا مفاجئًا</h2>
+      <div class="shock" style="margin-top:8px"><span>قيمة المفاجأة (مثل إصلاح جوال)</span><input class="n" id="shock" inputmode="numeric" value="240"></div>
+      <p id="shockRes" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>كم ساعة من حياتك؟</h2>
+      <div class="shock" style="margin-top:8px"><span>أجر تقريبي بالساعة (افتراضي)</span><input class="n" id="wage" inputmode="numeric" value="25"></div>
+      <p id="hours" style="margin:10px 0 0"></p>
+      <p class="note">فكرة من كتاب «Your Money or Your Life»: المال وقت من حياتك.</p>
+    </div>
+    <p class="note">ما تكتبه يبقى على جهازك فقط، ولا يُرسل لأحد. الأرقام في المثال افتراضية للتدريب.</p>
+  </aside>
+</main>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const num=v=>{v=String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,،\s]/g,'');return v===''||isNaN(+v)?0:Math.max(0,+v)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CATS=[
+ {k:'inc',n:'الدخل الصافي',d:'كل ما يصلك فعلًا بعد أي استقطاع: مكافأة، عمل جزئي، عمل حر',c:'#005069'},
+ {k:'sav',n:'الادخار أولًا',d:'ادفع لنفسك أولًا: تضعه أول الشهر قبل أي صرف، لصندوق الطوارئ أو هدف قريب',c:'#0b7a4b'},
+ {k:'ess',n:'الأساسيات',d:'ما لا تستغني عنه هذا الشهر: مواصلات، طعام، دراسة، جوال أساسي',c:'#2a7f9b'},
+ {k:'com',n:'الالتزامات الشهرية',d:'مبالغ ملزم بها بعقد أو اتفاق: قسط، دين، اشتراك لا يُلغى',c:'#7a3e9d'},
+ {k:'sec',n:'الثانوية',d:'ما تقدر تخففه أو تؤجله: قهوة، مطاعم، ترفيه، ملابس',c:'#F04E23'}];
+const OUT=CATS.slice(1);
+const DEF_T={sav:15,ess:55,com:10,sec:20};
+const EXAMPLE={items:[
+ ['inc','مكافأة',900],['inc','عمل جزئي',600],
+ ['ess','مواصلات الجامعة',300],['ess','طعام أساسي',400],['ess','باقة جوال أساسية',70],['ess','كتب وقرطاسية',150],
+ ['sec','قهوة ومشروبات',150],['sec','مطاعم مع الأصدقاء',140],['sec','اشتراك ترفيه',50],['sec','ملابس وإكسسوارات',100]
+].map(([cat,name,amt])=>({cat,name,amt})),t:{...DEF_T}};
+const BLANK={items:[{cat:'inc',name:'',amt:0},{cat:'sav',name:'',amt:0},{cat:'ess',name:'',amt:0},{cat:'sec',name:'',amt:0}],t:{...DEF_T}};
+
+const KEY='budget-lab-v1';
+let st, hist=[];
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!Array.isArray(st.items))st=JSON.parse(JSON.stringify(EXAMPLE));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift();$('undo').disabled=false};
+
+/* ---------- sheet */
+function renderSheet(){
+  $('sheet').innerHTML=CATS.map(c=>{
+    const rows=st.items.map((it,i)=>({it,i})).filter(o=>o.it.cat===c.k);
+    return `<section class="card sec" style="--c:${c.c}"><h2>${c.n}<small id="tot-${c.k}">0</small></h2><p class="sub">${c.d}</p>
+    ${rows.map(({it,i})=>`<div class="item">
+      <input aria-label="اسم البند" data-i="${i}" data-f="name" value="${esc(it.name)}" placeholder="اسم البند">
+      <input class="n" aria-label="المبلغ بالريال" inputmode="numeric" data-i="${i}" data-f="amt" value="${it.amt?esc(it.amt):''}" placeholder="0">
+      ${c.k==='inc'?'<span></span>':`<select aria-label="التصنيف" data-i="${i}" data-f="cat">${OUT.map(o=>`<option value="${o.k}"${o.k===it.cat?' selected':''}>${o.n}</option>`).join('')}</select>`}
+      <button class="x" aria-label="احذف البند" data-del="${i}">×</button></div>`).join('')}
+    <button class="add" data-add="${c.k}">+ أضف بندًا</button></section>`}).join('');
+}
+
+/* ---------- results */
+function calc(){
+  const tot={};CATS.forEach(c=>tot[c.k]=0);
+  st.items.forEach(it=>tot[it.cat]+=num(it.amt));
+  const inc=tot.inc,out=OUT.reduce((a,c)=>a+tot[c.k],0),left=inc-out;
+  return {tot,inc,out,left};
+}
+function update(){
+  const {tot,inc,out,left}=calc();
+  CATS.forEach(c=>{const e=$('tot-'+c.k);if(e)e.textContent=fmt(tot[c.k])+' ريال'});
+  $('leftLabel').textContent=left<0?'عجز: مصروفاتك أكبر من دخلك':'المتبقي بعد كل البنود';
+  $('left').textContent=(left<0?'−':'')+fmt(Math.abs(left))+' ريال';
+  $('left').style.color=left<0?'var(--org)':left>0?'var(--teal)':'var(--ok)';
+  $('incTxt').textContent='الدخل '+fmt(inc);
+  const base=Math.max(inc,out)||1;
+  const segs=OUT.filter(c=>tot[c.k]>0).map(c=>({n:c.n,v:tot[c.k],c:c.c}));
+  if(left>0)segs.push({n:'متبقٍ',v:left,c:'#9fb6be'});
+  $('bar').innerHTML=segs.map(s=>`<div class="seg" style="flex:0 0 ${s.v/base*100}%;background:${s.c}"><b>${fmt(s.v)}</b>${s.v/base>.12?esc(s.n):''}</div>`).join('')+(left<0?`<div class="seg" style="flex:1;background:repeating-linear-gradient(45deg,#F04E23 0 6px,#c33a14 6px 12px)"><b>عجز</b></div>`:'');
+  $('mini').innerHTML=`<div class="t"><span>${left<0?'عجز':'المتبقي'}</span><span style="color:${left<0?'var(--org)':'inherit'}">${(left<0?'−':'')+fmt(Math.abs(left))} من ${fmt(inc)} ريال</span></div><div class="bar">${$('bar').innerHTML}</div>`;
+  const pct=v=>inc?Math.round(v/inc*1000)/10:0;
+  $('tbl').innerHTML=OUT.map(c=>`<tr><td><span class="dot" style="--c:${c.c}"></span>${c.n}</td><td class="r">${fmt(tot[c.k])}</td><td class="r">${pct(tot[c.k])}%</td><td class="r"><input class="n" inputmode="numeric" aria-label="هدفك من ${c.n}" data-t="${c.k}" value="${st.t[c.k]}"></td></tr>`).join('')
+   +`<tr><td>المتبقي</td><td class="r">${(left<0?'−':'')+fmt(Math.abs(left))}</td><td class="r">${pct(left)}%</td><td class="r"></td></tr>`;
+  const ts=OUT.reduce((a,c)=>a+num(st.t[c.k]),0);
+  $('tsum').innerHTML=ts===100?'مجموع أهدافك 100%.':`<span class="n2">مجموع أهدافك ${ts}%، والأفضل أن يكون 100%.</span>`;
+  // checks
+  const L=[];
+  const add=(ok,t)=>L.push(`<li><span class="${ok?'y':'n2'}">${ok?'✓':'!'}</span><span>${t}</span></li>`);
+  if(!inc)add(false,'ابدأ بكتابة دخلك الصافي، فهو نقطة البداية لأي ميزانية.');
+  else{
+    add(left>=0,left>=0?'الميزانية متوازنة: مصروفاتك لا تزيد على دخلك.':`عندك عجز ${fmt(-left)} ريال. خفّف من الثانوية أولًا، وراجع إن كان بند ما صنّفته أساسيًا يمكن تخفيفه.`);
+    add(tot.sav>0,tot.sav>0?`فيه سطر ادخار ${fmt(tot.sav)} ريال، وهو أول بند في ميزانيتك.`:'ما فيه سطر ادخار. ضع مبلغًا للادخار أول الشهر، ولو كان صغيرًا.');
+    if(left>0)add(false,`باقي ${fmt(left)} ريال بلا مكان. قرّر أين يذهب: ادخار أكثر، أو هدف قريب.`);
+    const off=OUT.filter(c=>Math.abs(pct(tot[c.k])-num(st.t[c.k]))>2);
+    add(!off.length,off.length?'أبعد بند عن هدفك: '+off.map(c=>`${c.n} (${pct(tot[c.k])}% مقابل ${num(st.t[c.k])}%)`).join('، ')+'.':'كل البنود قريبة من النسب التي حددتها.');
+    if(tot.com>0)add(true,`التزاماتك الشهرية ${fmt(tot.com)} ريال (${pct(tot.com)}% من دخلك). قبل أي التزام جديد اسأل: هل أقدر على القسط وأحافظ على ادخاري؟`);
+  }
+  const off=OUT.some(c=>Math.abs(pct(tot[c.k])-num(st.t[c.k]))>2);
+  if(inc&&left===0)L.push('<li><span class="y">✓</span><span>ميزانية صفرية: كل ريال من دخلك له مهمة.</span></li>');
+  const hw=num($('wage').value);
+  $('hours').innerHTML=hw&&tot.sec?`ثانوياتك ${fmt(tot.sec)} ريال = حوالي ${Math.round(tot.sec/hw*10)/10} ساعة عمل في الشهر. هل تستحق هذه الساعات؟`:'اكتب أجرًا تقريبيًا بالساعة لترى ثمن ثانوياتك بساعات العمل.';
+  $('checks').innerHTML=L.join('');
+  $('win').innerHTML=inc&&left===0&&tot.sav>0&&!off&&ts===100?'<div class="win">وصلت لنموذجك: كل ريال له مكان، والادخار أولًا، والتوزيع يطابق أهدافك.</div>':'';
+  // shock
+  const s=num($('shock').value);
+  let r;
+  if(!inc||!s)r='اكتب دخلك وقيمة المفاجأة لترى النتيجة.';
+  else{
+    const room=Math.max(left,0)+tot.sec;
+    if(Math.max(left,0)>=s)r=`<span class="y">تغطيها من المتبقي</span> دون أن تلمس شيئًا.`;
+    else if(room>=s)r=`<span class="y">تغطيها دون أن تلمس الادخار:</span> خفّف الثانوية من ${fmt(tot.sec)} إلى ${fmt(room-s)} ريال هذا الشهر.`;
+    else if(room+tot.sav>=s)r=`<span class="n2">الثانوية لا تكفي.</span> ستحتاج ${fmt(s-room)} ريال من ادخارك هذا الشهر. هذا هو سبب وجود الادخار، لكن خطط لتعويضه.`;
+    else r=`<span class="n2">ميزانيتك لا تتحمل هذه المفاجأة</span>، والناقص ${fmt(s-room-tot.sav)} ريال. ابدأ ببناء ادخار للطوارئ قبل أي التزام جديد.`;
+  }
+  $('shockRes').innerHTML=r;
+}
+
+/* ---------- events */
+let typing=false;
+$('sheet').addEventListener('focusin',e=>{if(e.target.dataset.f&&!typing){snap();typing=true}});
+$('sheet').addEventListener('focusout',()=>{typing=false});
+$('sheet').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(t.dataset.f==='name')st.items[i].name=t.value;else if(t.dataset.f==='amt')st.items[i].amt=num(t.value);save();update()});
+$('sheet').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='cat'){st.items[+t.dataset.i].cat=t.value;save();renderSheet();update()}});
+$('sheet').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.del!==undefined){snap();st.items.splice(+t.dataset.del,1);save();renderSheet();update()}
+  if(t.dataset.add){snap();st.items.push({cat:t.dataset.add,name:'',amt:0});save();renderSheet();update();const last=[...$('sheet').querySelectorAll('input[data-f=name]')].find(x=>+x.dataset.i===st.items.length-1);last&&last.focus()}
+});
+$('tbl').addEventListener('focusin',e=>{if(e.target.dataset.t)snap()});
+$('tbl').addEventListener('change',e=>{const t=e.target;if(t.dataset.t){st.t[t.dataset.t]=num(t.value);save();update()}});
+$('shock').addEventListener('input',update);$('wage').addEventListener('input',update);
+$('ex').onclick=()=>{snap();st=JSON.parse(JSON.stringify(EXAMPLE));save();renderSheet();update()};
+$('blank').onclick=()=>{snap();st=JSON.parse(JSON.stringify(BLANK));save();renderSheet();update()};
+$('undo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());$('undo').disabled=!hist.length;save();renderSheet();update()};
+
+/* ---------- experiment 1: classify */
+const CL0=[
+ ['مواصلات الجامعة',300,'ess','تحتاجها لتصل للجامعة كل يوم.'],
+ ['قهوة يومية',150,'sec','مبلغ صغير يتكرر كل يوم، وتقدر تخففه.'],
+ ['طعام أساسي',400,'ess','غذاء يومي لا تستغني عنه.'],
+ ['قسط جهاز بالتقسيط',150,'com','مبلغ ملزم بعقد كل شهر حتى ينتهي.'],
+ ['مطاعم مع الأصدقاء',140,'sec','ممتعة، لكن تقدر تقللها أو تؤجلها.'],
+ ['باقة جوال أساسية',70,'ess','للتواصل والدراسة، بأقل باقة تكفيك.'],
+ ['هدية لمناسبة عائلية',100,'any','تعتمد على الظرف: قد تكون واجبًا اجتماعيًا أو ثانوية. الأهم أن تخطط لها مسبقًا.'],
+ ['اشتراك ترفيه',50,'sec','تقدر تلغيه أو تكتفي باشتراك واحد.'],
+ ['كتب وقرطاسية',150,'ess','مرتبطة مباشرة بدراستك.'],
+ ['نادي رياضي بعقد سنوي',120,'com','الرياضة اختيار، لكن العقد يجعلها التزامًا لا توقفه هذا الشهر.'],
+ ['ملابس جديدة',100,'sec','غالبًا تقدر تؤجلها، إلا إذا احتجت شيئًا ضروريًا.'],
+ ['توصيل طعام أيام الاختبارات',80,'any','تعتمد: إذا كان بدل الطعام الأساسي فهو أقرب للأساسي، وإذا كان إضافة فهو ثانوي.'],
+ ['حصتك من فاتورة الكهرباء والمياه',80,'ess','خدمة أساسية للسكن لا تستغني عنها.'],
+ ['اشتراك منصة ألعاب',40,'sec','ترفيه تقدر توقفه أو تؤجله.'],
+ ['سداد دين لصديق بالاتفاق',100,'com','اتفقت على مبلغ شهري، فهو التزام حتى تنتهي منه.'],
+ ['دورة لمهارة تكسب منها',150,'any','تعتمد: إذا كانت ستزيد دخلك قريبًا فهي أقرب للاستثمار في نفسك، وإذا كانت هواية فهي ثانوية.']];
+const CN={ess:'أساسي',sec:'ثانوي',com:'التزام شهري'};
+let cl;
+const clNew=()=>{const a=CL0.map(([n,a,k,w])=>({n,a,k,w,v:null}));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function clRender(){
+  $('clist').innerHTML=cl.map((it,i)=>`<div class="crow"><span>${esc(it.n)}</span><input class="n" inputmode="numeric" aria-label="مبلغ ${esc(it.n)}" data-ca="${i}" value="${it.a||''}"><div class="pick">${Object.keys(CN).map(k=>`<button data-ci="${i}" data-v="${k}" aria-pressed="${it.v===k}">${CN[k]}</button>`).join('')}${it.k==='own'?`<button class="x" data-cd="${i}" aria-label="احذف">×</button>`:''}</div></div>`).join('');
+}
+function clReset(){cl=clNew();$('cInc').value='1500';$('cres').innerHTML='';clRender()}
+$('clist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cd!==undefined){cl.splice(+b.dataset.cd,1);clRender();return}
+  const i=+b.dataset.ci;cl[i].v=b.dataset.v;b.parentNode.querySelectorAll('button[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('clist').addEventListener('input',e=>{const t=e.target;if(t.dataset.ca!==undefined)cl[+t.dataset.ca].a=num(t.value)});
+$('cAdd').onclick=()=>{const n=$('cName').value.trim();if(!n){$('cName').focus();return}cl.push({n,a:num($('cAmt').value),k:'own',w:'',v:null});$('cName').value='';$('cAmt').value='';clRender()};
+$('cReset').onclick=()=>{clReset();scrollTo({top:0})};
+$('cGo').onclick=()=>{
+  const inc=num($('cInc').value);let sc=0,mx=0;const fb=[];const t={ess:0,sec:0,com:0,none:0};
+  cl.forEach(it=>{t[it.v||'none']+=num(it.a);
+    if(it.k==='ess'||it.k==='sec'||it.k==='com'){mx++;const ok=it.v===it.k;if(ok)sc++;
+      fb.push(`<li><span class="${ok?'y':'n2'}">${ok?'✓':'✗'}</span><span><b>${esc(it.n)}</b>: ${CN[it.k]}. ${it.w}${!ok&&it.v?' (اخترت '+CN[it.v]+')':''}${!it.v?' (لم تصنّفه)':''}</span></li>`)}
+    else if(it.k==='any')fb.push(`<li><span class="y">؟</span><span><b>${esc(it.n)}</b>: ${it.w}${it.v?' اخترت '+CN[it.v]+'، وهذا مقبول إذا كان له سبب.':''}</span></li>`);
+    else fb.push(`<li><span class="y">•</span><span><b>${esc(it.n)}</b>: بند أضفته أنت، ولا يوجد له تصنيف مرجعي. ${it.v?'اخترت '+CN[it.v]+'.':'لم تصنّفه بعد.'}</span></li>`)});
+  const spend=t.ess+t.sec+t.com+t.none,left=inc-spend,p=v=>spend?Math.round(v/spend*100):0;
+  const segs=[['أساسي',t.ess,'#2a7f9b'],['التزام',t.com,'#7a3e9d'],['ثانوي',t.sec,'#F04E23'],['غير مصنّف',t.none,'#9fb6be']].filter(x=>x[1]>0);
+  const A=[];
+  A.push(left>=0?`مصروفك ${fmt(spend)} من دخل ${fmt(inc)}، ويبقى ${fmt(left)} ريال.`:`مصروفك ${fmt(spend)} أكبر من دخلك ${fmt(inc)}، والعجز ${fmt(-left)} ريال.`);
+  A.push(`الأساسيات ${fmt(t.ess)} ريال (${p(t.ess)}% من مصروفك)${inc&&t.ess>inc?'، وهي وحدها أكبر من دخلك: راجع هل كلها أساسية فعلًا، أو ابحث عن بديل أرخص.':'.'}`);
+  A.push(`الثانويات ${fmt(t.sec)} ريال (${p(t.sec)}% من مصروفك). هذه أول مساحة للتخفيف${left<0?(t.sec>=-left?`، وتكفي لسد العجز لو خففتها بـ${fmt(-left)} ريال.`:`، لكنها وحدها لا تكفي لسد العجز.`):'.'}`);
+  if(t.com)A.push(`الالتزامات الشهرية ${fmt(t.com)} ريال، ولا تقدر تخففها هذا الشهر. لا تضف التزامًا جديدًا قبل أن تتوازن ميزانيتك.`);
+  if(t.none)A.push(`باقي بنود بقيمة ${fmt(t.none)} ريال بلا تصنيف. صنّفها لتكتمل الصورة.`);
+  const pts=mx?Math.round(sc/mx*100):0,lvl=pts>=85?'وعي مالي متقدم':pts>=60?'وعي جيد، راجع البنود التي أخطأت فيها':'بداية طيبة، راجع الفرق بين الأساسي والثانوي والالتزام';
+  $('cres').innerHTML=`<div class="card res" role="status"><div class="sub">درجة الوعي المالي في التصنيف</div><div class="score">${pts} / 100</div><div class="level">${lvl}</div><div class="sub">صنّفت ${sc} من ${mx} بنود واضحة تصنيفًا صحيحًا. البنود التي «تعتمد على الظرف» لا تُحسب في الدرجة.</div>
+   <div class="bar">${segs.map(x=>`<div class="seg" style="flex:0 0 ${x[1]/Math.max(spend,inc,1)*100}%;background:${x[2]}"><b>${fmt(x[1])}</b>${x[1]/Math.max(spend,inc,1)>.12?x[0]:''}</div>`).join('')}</div>
+   <h2 style="margin-top:12px">تقييمك الأولي</h2><ul class="fb">${A.map(a=>`<li><span class="y">•</span><span>${a}</span></li>`).join('')}</ul>
+   <h2 style="margin-top:14px">البنود واحدًا واحدًا</h2><ul class="fb">${fb.join('')}</ul>
+   <p class="q" style="margin-top:12px"><b>سؤال للتفكير:</b> لو احتجت توفر 200 ريال الشهر هذا، أي ثانويات بتخففها، وهل فيه بند صنّفته أساسيًا وهو في الحقيقة ثانوي؟</p>
+   <div class="acts2"><button class="go" id="cMove">انقل تصنيفي إلى تجربة الميزانية</button></div></div>`;
+  $('cMove').onclick=()=>{snap();st={items:[{cat:'inc',name:'الدخل الشهري',amt:inc}].concat(cl.map(it=>({cat:it.v||'sec',name:it.n,amt:num(it.a)}))),t:{...st.t}};save();renderSheet();update();location.hash='#budget';scrollTo({top:0})};
+  $('cres').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+};
+
+/* ---------- experiment 3: offers */
+/* ---------- pick buttons */
+function wirePicks(root){
+  root.querySelectorAll('.pick').forEach(p=>p.querySelectorAll('button').forEach(b=>{
+    b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{p.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))};
+  }));
+}
+const val=(root,q)=>{const b=root.querySelector(`.pick[data-q="${q}"] button[aria-pressed=true]`);return b?b.dataset.v:null};
+
+/* ---------- GAME 3 */
+const MISS=[['معدل النسبة السنوي',1],['شروط الرسوم والسداد (التأخير، والسداد المبكر)',1],['لون الجهاز',0],['اسم مندوب المبيعات',0]];
+const WHY=['إجمالي السداد','القسط مقابل قدرة سعد','الرسوم','معلومات ناقصة يجب طلبها'];
+const FLAGS=[['عائد مضمون 8% كل شهر',1],['القيمة قد ترتفع أو تنخفض، وقد تخسر جزءًا من المبلغ',0],['العرض ينتهي الليلة، قرّر الآن',1],['كل الرسوم مكتوبة في وثيقة قبل الدفع',0],['حوّل المبلغ على حساب شخصي لمندوبنا',1],['جيب صديقين وخذ مكافأة من اشتراكهم',1],['خذ وقتك واسأل قبل التوقيع',0],['ما تحتاج تفهم التفاصيل، احنا نتكفل',1],['الجهة تذكر ترخيصها وتقدر تتحقق منه بنفسك عند الجهة الرقابية المختصة',0],['لا يوجد عنوان أو ترخيص معلن للجهة',1],['ابدأ بعد ما يكون عندك ادخار للطوارئ',0],['صور شاشة لأرباح مشتركين كدليل',1]];
+function g3init(){
+  $('g3miss').innerHTML=MISS.map((m,i)=>`<label class="chk"><input type="checkbox" id="m${i}"> ${m[0]}</label>`).join('');
+  $('g3why').innerHTML=WHY.map((w,i)=>`<label class="chk"><input type="checkbox" id="w${i}"> ${w}</label>`).join('');
+  $('g3flags').innerHTML=FLAGS.map((f,i)=>`<div class="row"><span>«${f[0]}»</span><div class="pick" data-q="f${i}"><button data-v="1" class="bad">إشارة خطر</button><button data-v="0">ليست خطرًا</button></div></div>`).join('');
+  wirePicks($('sec-offers'));$('g3ta').value='';$('g3tb').value='';$('g3res').innerHTML='';
+}
+$('g3go').onclick=()=>{
+  const R=$('sec-offers');let a=0,b=0;const ia=[],ib=[];
+  const ta=num($('g3ta').value),tb=num($('g3tb').value);
+  const okT=ta===1230&&tb===1150;if(ta===1230)a++;if(tb===1150)a++;
+  ia.push(`<li><span class="${okT?'y':'n'}">${okT?'✓':'✗'}</span> الإجمالي: أ = 12 × 100 + 30 = 1,230، و ب = 6 × 185 + 40 = 1,150</li>`);
+  const la=val(R,'la'),lb=val(R,'lb');if(la==='in')a++;if(lb==='out')a++;
+  ia.push(`<li><span class="${la==='in'&&lb==='out'?'y':'n'}">${la==='in'&&lb==='out'?'✓':'✗'}</span> قسط أ (100) داخل الحد، وقسط ب (185) فوق الحد</li>`);
+  const m=MISS.map((x,i)=>$('m'+i).checked);const okM=MISS.every((x,i)=>m[i]===!!x[1]);if(m[0]&&!m[2]&&!m[3])a++;if(m[1]&&!m[2]&&!m[3])a++;
+  ia.push(`<li><span class="${okM?'y':'n'}">${okM?'✓':'✗'}</span> الناقص: معدل النسبة السنوي، وشروط الرسوم والسداد. لا نحسبه ولا نقدّره، بل نطلبه مكتوبًا</li>`);
+  const d=val(R,'dec'),nw=WHY.filter((_,i)=>$('w'+i).checked).length;const okD=d&&nw>=2;if(okD)a+=2;
+  ia.push(`<li><span class="${okD?'y':'n'}">${okD?'✓':'✗'}</span> قرار مبرّر بسببين على الأقل${d?'':' (لم تختاروا قرارًا)'}. أي قرار مقبول إذا كان مبرّرًا، و«ولا عرض» قرار صحيح أيضًا</li>`);
+  FLAGS.forEach((f,i)=>{const v=val(R,'f'+i);const ok=v===String(f[1]);if(ok)b++;else ib.push(`<li><span class="n">✗</span> «${f[0]}»: ${f[1]?'إشارة خطر':'ليست إشارة خطر'}</li>`)});
+  if(!ib.length)ib.push('<li><span class="y">✓</span> كل الجمل في مكانها</li>');
+  result('g3res',a+b,20,[`<li><b>الجزء أ: ${a} من 8</b></li>`].concat(ia,[`<li><b>الجزء ب: ${b} من 12</b></li>`],ib),'القسط الأقل لا يعني إجماليًا أقل: العرض أ قسطه أصغر لكنه يكلّف 80 ريال أكثر. وغياب إشارات الخطر لا يعني أن الاستثمار جيد أو مضمون.','لو جاك عرض بقسط صغير جدًا أو بربح مضمون وسريع، وش أول سؤالين بتسألهم قبل ما توقّع؟');
+};
+
+/* ---------- result */
+function result(id,s,max,items,why,q,head){
+  $(id).innerHTML=`<div class="res" role="status"><div class="hint">${head||'نتيجتك'}</div><div class="level">${Math.round(s/max*100)} من 100</div><div class="score">${s} / ${max}</div><ul>${items.join('')}</ul><p class="q" style="margin-top:10px">${why}</p>${q?`<p class="q" style="margin-top:10px"><b>سؤال النقاش:</b> ${q}</p>`:''}</div>`;
+  $(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+
+
+/* ---------- tabs */
+function route(){const h=location.hash.slice(1),v=['budget','offers'].includes(h)?h:'classify';
+  ['classify','budget','offers'].forEach(x=>$('sec-'+x).style.display=v===x?'':'none');$('bacts').style.display=v==='budget'?'':'none';
+  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));setTimeout(()=>scrollTo(0,0),0)}
+addEventListener('hashchange',route);
+document.querySelector('[data-reset="3"]').onclick=()=>{g3init();scrollTo({top:0})};
+clReset();g3init();route();
+renderSheet();update();
+}
+</script>
+</body>
+</html>
