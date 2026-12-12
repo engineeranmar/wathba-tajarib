@@ -35,7 +35,7 @@ li.top2,li.top3{background:var(--teal)}li.top2 .r,li.top3 .r{color:#fff}
 </header>
 <main><ol id="list"></ol><p class="empty" id="msg">بانتظار أول نتيجة…</p></main>
 <script>
-const BOARD_URL='';  // نفس رابط Google Apps Script
+const BOARD_URL='https://script.google.com/macros/s/AKfycbwacIXgE8gyRRXkHQqoPXq9QFYZLRyd5XYXUMAMeE7JG1PBSBNHepMb1HQGTRgIHB2P/exec';  // نفس رابط Google Apps Script
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render(rows){
