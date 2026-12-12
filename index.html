@@ -362,10 +362,31 @@ $('cGo').onclick=()=>{
    <h2 style="margin-top:12px">تقييمك الأولي</h2><ul class="fb">${A.map(a=>`<li><span class="y">•</span><span>${a}</span></li>`).join('')}</ul>
    <h2 style="margin-top:14px">البنود واحدًا واحدًا</h2><ul class="fb">${fb.join('')}</ul>
    <p class="q" style="margin-top:12px"><b>سؤال للتفكير:</b> لو احتجت توفر 200 ريال الشهر هذا، أي ثانويات بتخففها، وهل فيه بند صنّفته أساسيًا وهو في الحقيقة ثانوي؟</p>
-   <div class="acts2"><button class="go" id="cMove">انقل تصنيفي إلى تجربة الميزانية</button></div></div>`;
+   <div class="acts2"><button class="go" id="cMove">انقل تصنيفي إلى تجربة الميزانية</button></div></div>${boardBox(pts,sc,mx)}`;
+  boardWire(pts,sc,mx);
   $('cMove').onclick=()=>{snap();st={items:[{cat:'inc',name:'الدخل الشهري',amt:inc}].concat(cl.map(it=>({cat:it.v||'sec',name:it.n,amt:num(it.a)}))),t:{...st.t}};save();renderSheet();update();location.hash='#budget';scrollTo({top:0})};
   $('cres').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 };
+
+/* ---------- leaderboard (shared results) */
+const BOARD_URL='';  // رابط Google Apps Script بعد النشر
+const SID=(()=>{let v=localStorage.getItem('wathba-sid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('wathba-sid',v)}return v})();
+function boardBox(pts,sc,mx){
+  if(!BOARD_URL)return '';
+  const sent=localStorage.getItem('wathba-sent');
+  if(sent)return `<div class="card"><h2>لوحة النتائج</h2><p class="sub">أرسلت نتيجتك الأولى (${esc(sent)}) للوحة. تقدر تعيد التجربة للتعلّم، واللوحة تحسب أول محاولة فقط.</p></div>`;
+  return `<div class="card" id="bBox"><h2>أرسل نتيجتك للوحة الورشة</h2><p class="sub">اكتب اسمك أو لقبك كما تحب أن يظهر للكل. يُرسل الاسم والدرجة فقط، ولا يُرسل أي مبلغ. تُحسب أول محاولة فقط.</p>
+   <div class="addrow" style="border:0;padding:0"><input id="bName" maxlength="30" placeholder="اسمك أو لقبك" aria-label="الاسم"><button class="go" id="bSend">أرسل ${pts} / 100</button></div><p class="sub" id="bMsg" role="status"></p></div>`;
+}
+function boardWire(pts,sc,mx){
+  const b=$('bSend');if(!b)return;const n=$('bName');n.value=localStorage.getItem('wathba-name')||'';
+  b.onclick=async()=>{const name=n.value.trim().replace(/\s+/g,' ');if(name.length<2){$('bMsg').textContent='اكتب اسمك أولًا.';n.focus();return}
+    b.disabled=true;$('bMsg').textContent='جارٍ الإرسال…';
+    try{await fetch(BOARD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({sid:SID,name,score:pts,correct:sc,total:mx})});
+      localStorage.setItem('wathba-name',name);localStorage.setItem('wathba-sent',pts+' / 100');
+      $('bBox').innerHTML=`<h2>وصلت نتيجتك ✓</h2><p class="sub">${esc(name)}: ${pts} من 100. شوف ترتيبك على الشاشة.</p>`;
+    }catch(e){b.disabled=false;$('bMsg').textContent='ما وصلت النتيجة، تأكد من الإنترنت وحاول مرة ثانية.'}};
+}
 
 /* ---------- experiment 3: offers */
 /* ---------- pick buttons */
