@@ -369,7 +369,7 @@ $('cGo').onclick=()=>{
 };
 
 /* ---------- leaderboard (shared results) */
-const BOARD_URL='https://script.google.com/macros/s/AKfycbwacIXgE8gyRRXkHQqoPXq9QFYZLRyd5XYXUMAMeE7JG1PBSBNHepMb1HQGTRgIHB2P/exec';  // رابط Google Apps Script بعد النشر
+const BOARD_URL='https://script.google.com/macros/s/AKfycbzFA_KTn4jppFGh0-XGtscpJpR-Jll5-V5rT7XX6eFeiAfQeqnKs6hC1OexypIjPJxg/exec';  // رابط Google Apps Script بعد النشر
 const SID=(()=>{let v=localStorage.getItem('wathba-sid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('wathba-sid',v)}return v})();
 function boardBox(pts,sc,mx){
   if(!BOARD_URL)return '';
